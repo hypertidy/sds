@@ -120,7 +120,14 @@ test_that("the fixed sources open with GDAL", {
   skip_if_offline("services.arcgisonline.com")
   skip_if_not_installed("gdalraster")
   for (n in c("esri_dark_gray", "esri_light_gray", "wa_gsd_basemap")) {
-    ds <- methods::new(gdalraster::GDALRaster, dsn(n))
+    ## report which source failed to open, with GDAL's message
+    ds <- tryCatch(methods::new(gdalraster::GDALRaster, dsn(n)),
+                   error = function(e) conditionMessage(e))
+    if (is.character(ds)) {
+      fail(sprintf("%s did not open with GDAL %s: %s", n,
+                   gdalraster::gdal_version()[1L], ds))
+      next
+    }
     expect_equal(ds$getRasterCount(), 4L, label = n)
     ds$close()
   }

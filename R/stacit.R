@@ -34,8 +34,10 @@
 #'   Default `""` uses today's date.
 #' @param collections character; STAC collection identifier(s) to search.
 #'   Default is `"sentinel-2-c1-l2a"` (Sentinel-2 Cloud-Optimized GeoTIFFs).
-#' @param provider character; base URL of the STAC API search endpoint.
-#'   Default uses Element 84's Earth Search. Also supports Microsoft Planetary Computer.
+#' @param provider character; base URL of the STAC API search endpoint, or
+#'   one of the shorthands `"earth_search"` (Element 84's Earth Search, the
+#'   default), `"mpc"` (Microsoft Planetary Computer) or `"dep"` (Digital
+#'   Earth Pacific). Any other STAC API search URL is used as given.
 #' @param gdal_stacit logical; if `TRUE`, return a GDAL STACIT driver DSN string
 #'   instead of a URL. Default `FALSE`.
 #' @param limit integer; maximum number of items to return per query. Default 300.
@@ -72,12 +74,18 @@
 #'
 #' # Query Landsat collection
 #' stacit(c(140, 145, -43, -40), collections = "landsat-c2-l2", date = "2024")
+#'
+#' # Digital Earth Pacific annual Sentinel-2 GeoMAD over Fiji, across 180;
+#' # DEP items carry proj:transform in EPSG:3832, so each STACIT DSN opens
+#' # as one mosaic in that CRS
+#' stacit(c(177, 182, -19, -16), date = "2025", collections = "dep_s2_geomad",
+#'        provider = "dep", gdal_stacit = TRUE)
 stacit <- function(extent, date = "", collections = "sentinel-2-c1-l2a",
                    provider = c("https://earth-search.aws.element84.com/v1/search",
                                 "https://planetarycomputer.microsoft.com/api/stac/v1/search"),
                    gdal_stacit = FALSE,
                    limit = 300) {
-  provider <-  provider[1L]
+  provider <- .stac_provider(provider[1L])
   if (missing(extent)) stop("'extent' must be provided, a vector of 'c(xmin, xmax, ymin, ymax)' in longlat coords, or a GZD tile identifier")
 
 
@@ -105,4 +113,21 @@ stacit <- function(extent, date = "", collections = "sentinel-2-c1-l2a",
 
   utils::URLencode(sprintf("%s&limit=%i", base, limit))
 
+}
+
+
+## STAC API search endpoints known to stacit() by shorthand
+#' @noRd
+.stac_providers <- c(
+  earth_search = "https://earth-search.aws.element84.com/v1/search",
+  mpc          = "https://planetarycomputer.microsoft.com/api/stac/v1/search",
+  dep          = "https://stac.digitalearthpacific.org/search"
+)
+
+#' @noRd
+.stac_provider <- function(provider) {
+  if (provider %in% names(.stac_providers)) {
+    return(unname(.stac_providers[provider]))
+  }
+  provider
 }

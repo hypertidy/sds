@@ -57,3 +57,24 @@ test_that("stacit handles extent exactly at 180 boundary", {
   result <- stacit(c(170, 180, -20, -10))
   expect_length(result, 1)
 })
+
+test_that("stacit provider shorthands resolve, URLs pass through", {
+  dep <- stacit(c(177, 178, -19, -18), date = "2025",
+                collections = "dep_s2_geomad", provider = "dep")
+  expect_match(dep, "^https://stac\\.digitalearthpacific\\.org/search\\?collections=dep_s2_geomad&")
+  expect_identical(
+    stacit(c(140, 145, -43, -40), date = "2024", provider = "mpc"),
+    stacit(c(140, 145, -43, -40), date = "2024",
+           provider = "https://planetarycomputer.microsoft.com/api/stac/v1/search")
+  )
+  expect_identical(
+    stacit(c(140, 145, -43, -40), date = "2024", provider = "earth_search"),
+    stacit(c(140, 145, -43, -40), date = "2024")
+  )
+  ## DEP across the antimeridian: two queries, both against DEP
+  two <- stacit(c(179, 181, -17, -16), date = "2025",
+                collections = "dep_s2_geomad", provider = "dep",
+                gdal_stacit = TRUE)
+  expect_length(two, 2L)
+  expect_true(all(startsWith(two, "STACIT:\"https://stac.digitalearthpacific.org/search?")))
+})

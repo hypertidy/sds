@@ -119,11 +119,6 @@ test_that("the fixed sources open with GDAL", {
   skip_on_cran()
   skip_if_offline("services.arcgisonline.com")
   skip_if_not_installed("gdalraster")
-  ## GDAL builds without libcurl (e.g. the CRAN macOS binaries, whose GDAL
-  ## recipe has no curl) have no WMS or WMTS driver and cannot read these
-  drv <- gdalraster::gdal_formats()$short_name
-  skip_if_not(all(c("WMS", "WMTS") %in% drv),
-              "GDAL build has no WMS/WMTS drivers (no libcurl)")
   for (n in c("esri_dark_gray", "esri_light_gray", "wa_gsd_basemap")) {
     ## report which source failed to open, with GDAL's message
     ds <- tryCatch(methods::new(gdalraster::GDALRaster, dsn(n)),

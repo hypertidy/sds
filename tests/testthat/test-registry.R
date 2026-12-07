@@ -15,7 +15,8 @@ test_that("registry is well formed", {
   ## wmts rows carry their own complete connection string
   expect_true(all(grepl("^WMTS:", reg$url[reg$kind == "wmts"])))
   ## url-kinds carry a scheme and no pre-applied vsi prefix
-  urlkinds <- reg$kind %in% c("cog", "vrt_url", "parquet", "zip_vector", "zarr")
+  urlkinds <- reg$kind %in% c("cog", "vrt_url", "parquet", "zip_vector", "zarr",
+                              "icechunk")
   expect_true(all(grepl("^https?://", reg$url[urlkinds])))
   expect_false(any(grepl("^/vsi", reg$url)))
   ## payload files exist
@@ -140,4 +141,14 @@ test_that("Pacific sources: DEP, ERA5 Zarr and Marine Regions", {
   lyr <- mr$name != "marineregions_wfs"
   expect_true(all(grepl("^WFS:https://geo\\.vliz\\.be/", mr$url)))
   expect_true(all(grepl("TYPENAME=MarineRegions:", mr$url[lyr])))
+})
+
+test_that("icechunk rows dress for the GDAL Icechunk driver", {
+  ic <- dsn_list(kind = "icechunk")
+  expect_true(nrow(ic) >= 1L)
+  expect_true(all(grepl("\\.icechunk$", ic$url)))
+  expect_identical(
+    dsn("dynamical_gfs_forecast"),
+    "ICECHUNK:/vsicurl/https://dynamical-noaa-gfs.s3.us-west-2.amazonaws.com/noaa-gfs-forecast/v0.2.7.icechunk"
+  )
 })

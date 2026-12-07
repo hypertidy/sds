@@ -45,6 +45,15 @@ def check_zarr(root):
             return code, True
     return code, False
 
+def check_icechunk(root):
+    """Return (code, ok) for an Icechunk repository: v2 'repo', then v1."""
+    code = 0
+    for leaf in ("repo", "refs/branch.main/ref.json"):
+        code = check_url(root + "/" + leaf)
+        if 200 <= code < 400:
+            return code, True
+    return code, False
+
 def derive(row):
     """Return (mode, target). mode is 'url', 'file', or 'skip'."""
     url, kind = row["url"], row["kind"]
@@ -58,6 +67,8 @@ def derive(row):
         # a store root is a prefix, not an object: probe its consolidated
         # metadata (Zarr v2) or its root zarr.json (Zarr v3)
         return ("zarr", url.rstrip("/"))
+    if kind == "icechunk":
+        return ("icechunk", url.rstrip("/"))
     if kind == "zip_vector":
         i = url.find(".zip")
         return ("url", url[: i + 4] if i >= 0 else url)
@@ -125,6 +136,9 @@ def main(argv):
         elif mode == "zarr":
             code, ok = check_zarr(target)
             time.sleep(0.5)
+        elif mode == "icechunk":
+            code, ok = check_icechunk(target)
+            time.sleep(0.5)
         else:
             code = check_url(target)
             ok = 200 <= code < 400
@@ -146,6 +160,8 @@ def main(argv):
         time.sleep(2)
         if kind == "zarr":
             c2, _ = check_zarr(target)
+        elif kind == "icechunk":
+            c2, _ = check_icechunk(target)
         else:
             c2 = check_url(target)
         if 200 <= c2 < 400:

@@ -21,6 +21,13 @@
   (hourly, 0.25 degree, 1940 to near present). The link check probes Zarr
   stores by their metadata, and WFS layer rows by GetCapabilities.
 
+* dynamical.org weather data as a new kind `icechunk`, dressed as
+  `ICECHUNK:/vsicurl/<url>` for GDAL's Icechunk driver (GDAL 3.14 or later):
+  GFS analysis and forecast, ECMWF IFS ensemble and AIFS Single forecasts,
+  and NASA IMERG Late precipitation. Until GDAL 3.14 is out, the bare `url`
+  opens with tabularberg (hypertidy/tabularberg) or pizzarr from R, or with
+  icechunk and xarray from Python.
+
 * `esri_dark_gray` and `esri_light_gray` ask for the layers by their current
   names (`Canvas_World_Dark_Gray_Base`, `Canvas_World_Light_Gray_Base`); the
   old names no longer open.

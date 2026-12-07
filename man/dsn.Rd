@@ -17,7 +17,8 @@ Look up a source by name in the sds registry and return a GDAL-ready data
 source name (DSN). The registry records the kind of every source, so the
 returned string is fully dressed: '/vsicurl/' for online rasters and
 Parquet, '/vsizip//vsicurl/' for zipped vector sources, 'ZARR:"/vsicurl/..."'
-for Zarr stores, complete 'WMTS:'
+for Zarr stores, 'ICECHUNK:/vsicurl/...' for Icechunk repositories (GDAL
+3.14 or later), complete 'WMTS:'
 connection strings for tile services, and full XML or VRT text for
 sources that are recipes rather than URLs.
 }

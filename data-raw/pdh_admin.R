@@ -65,12 +65,15 @@ note[proj] <- paste(note[proj], "Projected, so continuous across 180;",
 fji <- !proj & cand$iso3 == "fji"
 note[fji] <- paste(note[fji], "Lon/lat, so the Lau group sits at -180 to",
                    "-178: project to a CRS centred on Fiji before mapping.")
+note <- paste(note, "Link check skipped: pacificdata.org answers 403 to",
+              "GitHub's runners (checked 2026-12-07); the files opened with",
+              "GDAL from a desktop.")
 ## CKAN licence ids are lower case ("cc-by"); the registry uses "CC-BY"
 lic <- ifelse(tolower(cand$license) == "cc-by", "CC-BY", cand$license)
 reg <- data.frame(
   name = cand$name, url = cand$url, kind = cand$kind, theme = "admin",
   provider = "pdh", crs = crs, license = lic, needs_auth = "",
-  linkcheck = "", status = "ok", added = format(Sys.Date()), notes = note,
+  linkcheck = "skip", status = "ok", added = format(Sys.Date()), notes = note,
   stringsAsFactors = FALSE)
 reg[] <- lapply(reg, function(x) iconv(x, to = "ASCII//TRANSLIT"))
 print(reg[c("name", "kind", "crs", "license")], row.names = FALSE)

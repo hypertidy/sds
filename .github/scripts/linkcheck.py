@@ -61,7 +61,7 @@ def derive(row):
         return ("skip", "status=dead")
     if row.get("linkcheck", "") == "skip":
         return ("skip", "linkcheck=skip")
-    if kind in ("cog", "vrt_url", "parquet", "gpkg"):
+    if kind in ("cog", "vrt_url", "parquet", "gpkg", "geojson"):
         return ("url", url)
     if kind == "zarr":
         # a store root is a prefix, not an object: probe its consolidated

@@ -52,16 +52,25 @@ for (i in seq_len(nrow(cand))) {
 }
 cand <- cand[ok, ]
 
+src <- c(phc = "census", hhl = "household listing")
+crs <- paste0("EPSG:", cand$epsg)
+note <- sprintf(paste(
+  "Pacific Data Hub (SPC) %s %s boundaries for %s, admin level code '%s'",
+  "(as in PDH file names), %s in %s."),
+  cand$year, src[cand$source], toupper(cand$iso3), cand$level,
+  ifelse(cand$kind == "gpkg", "GeoPackage", "GeoJSON"), crs)
+proj <- cand$epsg %in% c("3832", "32760")
+note[proj] <- paste(note[proj], "Projected, so continuous across 180;",
+                    "read in this CRS rather than via lon/lat.")
+fji <- !proj & cand$iso3 == "fji"
+note[fji] <- paste(note[fji], "Lon/lat, so the Lau group sits at -180 to",
+                   "-178: project to a CRS centred on Fiji before mapping.")
+## CKAN licence ids are lower case ("cc-by"); the registry uses "CC-BY"
+lic <- ifelse(tolower(cand$license) == "cc-by", "CC-BY", cand$license)
 reg <- data.frame(
   name = cand$name, url = cand$url, kind = cand$kind, theme = "admin",
-  provider = "pdh", crs = paste0("EPSG:", cand$epsg),
-  license = cand$license, needs_auth = "", linkcheck = "", status = "ok",
-  added = format(Sys.Date()),
-  notes = sprintf(paste(
-    "Pacific Data Hub (SPC) %s census boundaries, %s, level '%s' (%s).",
-    "Native CRS from the file name; reading in that CRS keeps countries",
-    "that cross 180 continuous. Dataset %s."),
-    cand$year, toupper(cand$iso3), cand$level, cand$source, cand$dataset),
+  provider = "pdh", crs = crs, license = lic, needs_auth = "",
+  linkcheck = "", status = "ok", added = format(Sys.Date()), notes = note,
   stringsAsFactors = FALSE)
 reg[] <- lapply(reg, function(x) iconv(x, to = "ASCII//TRANSLIT"))
 print(reg[c("name", "kind", "crs", "license")], row.names = FALSE)

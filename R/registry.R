@@ -45,8 +45,8 @@
 
 ## the kind vocabulary: one list, consumed by .dress() and the tests
 #' @noRd
-.sds_kinds <- c("cog", "vrt_url", "parquet", "gpkg", "zip_vector", "zarr",
-                "icechunk", "wmts", "raw", "xml_file", "vrt_file")
+.sds_kinds <- c("cog", "vrt_url", "parquet", "gpkg", "geojson", "zip_vector",
+                "zarr", "icechunk", "wmts", "raw", "xml_file", "vrt_file")
 
 ## kind -> dressing, expressed in dsn verbs
 #' @noRd
@@ -55,6 +55,7 @@
          cog        = ,
          vrt_url    = ,
          gpkg       = ,
+         geojson    = ,
          parquet    = dsn::vsicurl(url),
          zip_vector = dsn::vsizip(dsn::vsicurl(url)),
          ## a bare /vsicurl/ store root is not identified as Zarr, so the

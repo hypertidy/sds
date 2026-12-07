@@ -12,3 +12,4 @@
 ^linkcheck-report\.md$
 ^\.Rhistory$
 ^CRAN-SUBMISSION$
+^_pkgdown\.yml$

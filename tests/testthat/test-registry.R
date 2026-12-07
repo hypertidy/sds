@@ -15,7 +15,7 @@ test_that("registry is well formed", {
   ## wmts rows carry their own complete connection string
   expect_true(all(grepl("^WMTS:", reg$url[reg$kind == "wmts"])))
   ## url-kinds carry a scheme and no pre-applied vsi prefix
-  urlkinds <- reg$kind %in% c("cog", "vrt_url", "parquet", "zip_vector", "zarr",
+  urlkinds <- reg$kind %in% c("cog", "vrt_url", "parquet", "geojson", "zip_vector", "zarr",
                               "icechunk")
   expect_true(all(grepl("^https?://", reg$url[urlkinds])))
   expect_false(any(grepl("^/vsi", reg$url)))
@@ -151,4 +151,15 @@ test_that("icechunk rows dress for the GDAL Icechunk driver", {
     dsn("dynamical_gfs_forecast"),
     "ICECHUNK:/vsicurl/https://dynamical-noaa-gfs.s3.us-west-2.amazonaws.com/noaa-gfs-forecast/v0.2.7.icechunk"
   )
+})
+
+test_that("Pacific Data Hub boundary rows", {
+  pdh <- dsn_list(provider = "pdh")
+  expect_true(nrow(pdh) >= 50L)
+  expect_true(all(pdh$kind == "geojson"))
+  expect_true(all(grepl("^pdh_[a-z]{3}_[a-z0-9_]+_[0-9]{4}$", pdh$name)))
+  ## the CRS column matches the EPSG code in each file name
+  epsg <- sub(".*_([0-9]+)\\.geojson$", "EPSG:\\1", pdh$url)
+  expect_identical(pdh$crs, epsg)
+  expect_match(dsn("pdh_kir_vid_2018"), "^/vsicurl/https://pacificdata\\.org/")
 })

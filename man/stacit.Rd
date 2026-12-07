@@ -25,8 +25,10 @@ Default \code{""} uses today's date.}
 \item{collections}{character; STAC collection identifier(s) to search.
 Default is \code{"sentinel-2-c1-l2a"} (Sentinel-2 Cloud-Optimized GeoTIFFs).}
 
-\item{provider}{character; base URL of the STAC API search endpoint.
-Default uses Element 84's Earth Search. Also supports Microsoft Planetary Computer.}
+\item{provider}{character; base URL of the STAC API search endpoint, or
+one of the shorthands \code{"earth_search"} (Element 84's Earth Search, the
+default), \code{"mpc"} (Microsoft Planetary Computer) or \code{"dep"} (Digital
+Earth Pacific). Any other STAC API search URL is used as given.}
 
 \item{gdal_stacit}{logical; if \code{TRUE}, return a GDAL STACIT driver DSN string
 instead of a URL. Default \code{FALSE}.}
@@ -88,6 +90,12 @@ stacit(c(140, 145, -43, -40),
 
 # Query Landsat collection
 stacit(c(140, 145, -43, -40), collections = "landsat-c2-l2", date = "2024")
+
+# Digital Earth Pacific annual Sentinel-2 GeoMAD over Fiji, across 180;
+# DEP items carry proj:transform in EPSG:3832, so each STACIT DSN opens
+# as one mosaic in that CRS
+stacit(c(177, 182, -19, -16), date = "2025", collections = "dep_s2_geomad",
+       provider = "dep", gdal_stacit = TRUE)
 }
 \references{
 STAC API specification: \url{https://github.com/radiantearth/stac-api-spec}

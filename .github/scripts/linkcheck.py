@@ -36,6 +36,15 @@ def check_url(url):
         code = curl("-r", "0-0")
     return code
 
+def check_zarr(root):
+    """Return (code, ok) for a Zarr store root: v2 metadata, then v3."""
+    code = 0
+    for leaf in (".zmetadata", ".zgroup", "zarr.json"):
+        code = check_url(root + "/" + leaf)
+        if 200 <= code < 400:
+            return code, True
+    return code, False
+
 def derive(row):
     """Return (mode, target). mode is 'url', 'file', or 'skip'."""
     url, kind = row["url"], row["kind"]
@@ -45,6 +54,10 @@ def derive(row):
         return ("skip", "linkcheck=skip")
     if kind in ("cog", "vrt_url", "parquet", "gpkg"):
         return ("url", url)
+    if kind == "zarr":
+        # a store root is a prefix, not an object: probe its consolidated
+        # metadata (Zarr v2) or its root zarr.json (Zarr v3)
+        return ("zarr", url.rstrip("/"))
     if kind == "zip_vector":
         i = url.find(".zip")
         return ("url", url[: i + 4] if i >= 0 else url)
@@ -61,6 +74,11 @@ def derive(row):
         if "service=wms" in low or "request=getmap" in low:
             base = u.split("?", 1)[0]
             u = base + "?SERVICE=WMS&REQUEST=GetCapabilities"
+        # A WFS layer row names its layer with TYPENAME and no request;
+        # probe the service's GetCapabilities likewise.
+        elif url.startswith("WFS:") and "request=" not in low:
+            base = u.split("?", 1)[0]
+            u = base + "?SERVICE=WFS&REQUEST=GetCapabilities"
         return ("url", u)
     if kind in ("xml_file", "vrt_file"):
         return ("file", os.path.join(SOURCES_DIR, url))
@@ -104,6 +122,9 @@ def main(argv):
         if mode == "file":
             ok = os.path.exists(target)
             code = "present" if ok else "MISSING"
+        elif mode == "zarr":
+            code, ok = check_zarr(target)
+            time.sleep(0.5)
         else:
             code = check_url(target)
             ok = 200 <= code < 400
@@ -123,7 +144,10 @@ def main(argv):
             persistent.append((name, kind, code, target))
             continue
         time.sleep(2)
-        c2 = check_url(target)
+        if kind == "zarr":
+            c2, _ = check_zarr(target)
+        else:
+            c2 = check_url(target)
         if 200 <= c2 < 400:
             verdict[name] = (name, kind, c2, True)   # recovered
         else:

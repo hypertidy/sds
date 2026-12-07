@@ -45,7 +45,7 @@
 
 ## the kind vocabulary: one list, consumed by .dress() and the tests
 #' @noRd
-.sds_kinds <- c("cog", "vrt_url", "parquet", "gpkg", "zip_vector",
+.sds_kinds <- c("cog", "vrt_url", "parquet", "gpkg", "zip_vector", "zarr",
                 "wmts", "raw", "xml_file", "vrt_file")
 
 ## kind -> dressing, expressed in dsn verbs
@@ -57,6 +57,9 @@
          gpkg       = ,
          parquet    = dsn::vsicurl(url),
          zip_vector = dsn::vsizip(dsn::vsicurl(url)),
+         ## a bare /vsicurl/ store root is not identified as Zarr, so the
+         ## driver prefix is part of the dressing
+         zarr       = sprintf("ZARR:\"%s\"", dsn::vsicurl(url)),
          wmts       = ,
          raw        = url,
          xml_file   = ,
@@ -70,7 +73,8 @@
 #' Look up a source by name in the sds registry and return a GDAL-ready data
 #' source name (DSN). The registry records the kind of every source, so the
 #' returned string is fully dressed: '/vsicurl/' for online rasters and
-#' Parquet, '/vsizip//vsicurl/' for zipped vector sources, complete 'WMTS:'
+#' Parquet, '/vsizip//vsicurl/' for zipped vector sources, 'ZARR:"/vsicurl/..."'
+#' for Zarr stores, complete 'WMTS:'
 #' connection strings for tile services, and full XML or VRT text for
 #' sources that are recipes rather than URLs.
 #'

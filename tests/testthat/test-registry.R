@@ -15,7 +15,7 @@ test_that("registry is well formed", {
   ## wmts rows carry their own complete connection string
   expect_true(all(grepl("^WMTS:", reg$url[reg$kind == "wmts"])))
   ## url-kinds carry a scheme and no pre-applied vsi prefix
-  urlkinds <- reg$kind %in% c("cog", "vrt_url", "parquet", "zip_vector")
+  urlkinds <- reg$kind %in% c("cog", "vrt_url", "parquet", "zip_vector", "zarr")
   expect_true(all(grepl("^https?://", reg$url[urlkinds])))
   expect_false(any(grepl("^/vsi", reg$url)))
   ## payload files exist
@@ -123,4 +123,21 @@ test_that("the fixed sources open with GDAL", {
     expect_equal(ds$getRasterCount(), 4L, label = n)
     ds$close()
   }
+})
+
+test_that("Pacific sources: DEP, ERA5 Zarr and Marine Regions", {
+  ## zarr rows dress with the driver prefix, a bare vsicurl root is not
+  ## identified as Zarr
+  expect_identical(
+    dsn("era5_arco"),
+    "ZARR:\"/vsicurl/https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3\""
+  )
+  expect_match(dsn("dep_grid"), "^/vsicurl/https://dep-public-data\\.s3\\.")
+  expect_match(dsn("dep_coastlines"), "\\.gpkg$")
+  expect_true(all(dsn_list(provider = "dep")$license == "CC-BY-4.0"))
+  ## Marine Regions layer rows name one WFS layer each
+  mr <- dsn_list(provider = "marineregions")
+  lyr <- mr$name != "marineregions_wfs"
+  expect_true(all(grepl("^WFS:https://geo\\.vliz\\.be/", mr$url)))
+  expect_true(all(grepl("TYPENAME=MarineRegions:", mr$url[lyr])))
 })

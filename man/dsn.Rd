@@ -16,7 +16,8 @@ character vector of GDAL data source names, same length as 'name'
 Look up a source by name in the sds registry and return a GDAL-ready data
 source name (DSN). The registry records the kind of every source, so the
 returned string is fully dressed: '/vsicurl/' for online rasters and
-Parquet, '/vsizip//vsicurl/' for zipped vector sources, complete 'WMTS:'
+Parquet, '/vsizip//vsicurl/' for zipped vector sources, 'ZARR:"/vsicurl/..."'
+for Zarr stores, complete 'WMTS:'
 connection strings for tile services, and full XML or VRT text for
 sources that are recipes rather than URLs.
 }

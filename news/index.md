@@ -2,6 +2,37 @@
 
 ## sds (development version)
 
+- Pacific sources. Digital Earth Pacific (DEP) rows for its 96 km tile
+  grids (`dep_grid`, `dep_grid_300km`, GeoParquet) and annual coastlines
+  (`dep_coastlines`, GeoPackage in EPSG:3832), all from DEP’s production
+  bucket. The tiled DEP collections (GeoMADs, WOfS, mangroves, seagrass,
+  satellite-derived bathymetry, intertidal and others) are searched with
+  `stacit(provider = "dep")`; their items carry `proj:transform` in
+  EPSG:3832, so a STACIT DSN over Fiji opens as one mosaic across 180.
+
+- [`stacit()`](https://hypertidy.github.io/sds/reference/stacit.md)
+  accepts provider shorthands `"earth_search"`, `"mpc"` and `"dep"`; any
+  other STAC API search URL is used as given.
+
+- Marine Regions (VLIZ) rows: the WFS capabilities (`marineregions_wfs`)
+  and one row per layer for EEZs, maritime boundary lines, EEZ-land
+  union and high seas (`marineregions_eez`,
+  `marineregions_eez_boundaries`, `marineregions_eez_land`,
+  `marineregions_high_seas`).
+
+- First atmospheric source and a new registry kind `zarr`, dressed as
+  `ZARR:"/vsicurl/<url>"`: `era5_arco`, Google’s analysis-ready ERA5
+  Zarr (hourly, 0.25 degree, 1940 to near present). The link check
+  probes Zarr stores by their metadata, and WFS layer rows by
+  GetCapabilities.
+
+- dynamical.org weather data as a new kind `icechunk`, dressed as
+  `ICECHUNK:/vsicurl/<url>` for GDAL’s Icechunk driver (GDAL 3.14 or
+  later): GFS analysis and forecast, ECMWF IFS ensemble and AIFS Single
+  forecasts, and NASA IMERG Late precipitation. Until GDAL 3.14 is out,
+  the bare `url` opens with tabularberg (hypertidy/tabularberg) or
+  pizzarr from R, or with icechunk and xarray from Python.
+
 - `esri_dark_gray` and `esri_light_gray` ask for the layers by their
   current names (`Canvas_World_Dark_Gray_Base`,
   `Canvas_World_Light_Gray_Base`); the old names no longer open.

@@ -23,10 +23,10 @@ dataframe of source,date
 ``` r
 files <- ghrsst()
 tail(files$source)
-#> [1] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/10/30/20261030090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
-#> [2] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/10/31/20261031090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
-#> [3] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/11/01/20261101090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
-#> [4] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/11/02/20261102090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
-#> [5] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/11/03/20261103090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
-#> [6] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/11/04/20261104090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
+#> [1] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/11/30/20261130090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
+#> [2] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/12/01/20261201090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
+#> [3] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/12/02/20261202090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
+#> [4] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/12/03/20261203090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
+#> [5] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/12/04/20261204090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
+#> [6] "/vsicurl/https://data.source.coop/ausantarctic/ghrsst-mur-v2/2026/12/05/20261205090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif"
 ```

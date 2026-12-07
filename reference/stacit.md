@@ -38,8 +38,10 @@ stacit(
 
 - provider:
 
-  character; base URL of the STAC API search endpoint. Default uses
-  Element 84's Earth Search. Also supports Microsoft Planetary Computer.
+  character; base URL of the STAC API search endpoint, or one of the
+  shorthands `"earth_search"` (Element 84's Earth Search, the default),
+  `"mpc"` (Microsoft Planetary Computer) or `"dep"` (Digital Earth
+  Pacific). Any other STAC API search URL is used as given.
 
 - gdal_stacit:
 
@@ -105,7 +107,7 @@ for Sentinel-2 WMS layer construction
 ``` r
 # Simple bounding box query for today
 stacit(c(140, 145, -43, -40))
-#> [1] "https://earth-search.aws.element84.com/v1/search?collections=sentinel-2-c1-l2a&bbox=140,-43,145,-40&datetime=2026-11-05T00:00:00Z/2026-11-05T23:59:59Z&limit=300"
+#> [1] "https://earth-search.aws.element84.com/v1/search?collections=sentinel-2-c1-l2a&bbox=140,-43,145,-40&datetime=2026-12-06T00:00:00Z/2026-12-06T23:59:59Z&limit=300"
 
 # MGRS grid square for a specific month
 stacit("43DFD", date = "2025-01")
@@ -123,9 +125,17 @@ stacit(c(179, 181, -16, -15), date = "2024-03")
 # Use Planetary Computer instead of Earth Search
 stacit(c(140, 145, -43, -40),
        provider = "https://planetarycomputer.microsoft.com/api/stac/v1/search")
-#> [1] "https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=sentinel-2-c1-l2a&bbox=140,-43,145,-40&datetime=2026-11-05T00:00:00Z/2026-11-05T23:59:59Z&limit=300"
+#> [1] "https://planetarycomputer.microsoft.com/api/stac/v1/search?collections=sentinel-2-c1-l2a&bbox=140,-43,145,-40&datetime=2026-12-06T00:00:00Z/2026-12-06T23:59:59Z&limit=300"
 
 # Query Landsat collection
 stacit(c(140, 145, -43, -40), collections = "landsat-c2-l2", date = "2024")
 #> [1] "https://earth-search.aws.element84.com/v1/search?collections=landsat-c2-l2&bbox=140,-43,145,-40&datetime=2024-01-01T00:00:00Z/2024-12-31T23:59:59Z&limit=300"
+
+# Digital Earth Pacific annual Sentinel-2 GeoMAD over Fiji, across 180;
+# DEP items carry proj:transform in EPSG:3832, so each STACIT DSN opens
+# as one mosaic in that CRS
+stacit(c(177, 182, -19, -16), date = "2025", collections = "dep_s2_geomad",
+       provider = "dep", gdal_stacit = TRUE)
+#> [1] "STACIT:\"https://stac.digitalearthpacific.org/search?collections=dep_s2_geomad&bbox=177,-19,180,-16&datetime=2025-01-01T00:00:00Z/2025-12-31T23:59:59Z\""  
+#> [2] "STACIT:\"https://stac.digitalearthpacific.org/search?collections=dep_s2_geomad&bbox=-180,-19,-178,-16&datetime=2025-01-01T00:00:00Z/2025-12-31T23:59:59Z\""
 ```

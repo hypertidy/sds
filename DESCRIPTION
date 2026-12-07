@@ -18,6 +18,8 @@ Imports:
     dsn (>= 0.1.0),
     tibble
 Suggests: 
+    curl,
+    gdalraster,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Depends: 
